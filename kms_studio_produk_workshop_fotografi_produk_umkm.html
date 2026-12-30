@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMS Studio Produk — Workshop Fotografi Produk untuk UMKM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js untuk visualisasi dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              700: '#1b365d',
+              800: '#102a43',
+              900: '#0b1d30',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    /* Transisi halus antar tab */
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <div class="flex min-h-screen w-full overflow-x-hidden">
+    <!-- Overlay Mobile Sidebar -->
+    <div id="sidebarOverlay" class="fixed inset-0 z-30 hidden bg-slate-900/50 backdrop-blur-xs lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy-900 text-slate-200 transition-transform duration-200 lg:static lg:translate-x-0">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500 text-white shadow-lg shadow-teal-500/20">
+            <i class="fa-solid fa-camera-retro text-lg"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold leading-tight text-white">KMS Studio Produk</h1>
+            <p class="text-[11px] text-slate-400">Workshop Fotografi UMKM</p>
+          </div>
+        </div>
+        <button class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" onclick="toggleSidebar(false)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Menu List -->
+      <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm font-medium" id="sidebarNav">
+        <!-- Diisi secara dinamis oleh JS -->
+      </nav>
+
+      <!-- Info Kelompok & Status Penyimpanan -->
+      <div class="border-t border-white/10 p-4">
+        <div class="rounded-xl bg-navy-800/80 p-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-white">Kelompok KMS Studio</span>
+            <span class="inline-flex h-2 w-2 rounded-full bg-teal-400" title="Auto-save aktif"></span>
+          </div>
+          <p class="mt-1 text-slate-400">Simulasi: 23 Jan 2027</p>
+          <p class="mt-0.5 text-[10px] text-teal-300">Auto-save ke localStorage aktif</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Topbar -->
+      <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-sm sm:px-6">
+        <div class="flex items-center gap-3">
+          <button class="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onclick="toggleSidebar(true)">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle" class="text-lg font-bold text-navy-900 sm:text-xl">Dashboard Ringkas</h2>
+            <p id="pageSubtitle" class="text-xs text-slate-500">Ringkasan kinerja KMS, validasi SOP, dan progres checklist per divisi.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportCurrentViewCSV()" class="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-100">
+            <i class="fa-solid fa-file-csv"></i>
+            <span class="hidden sm:inline">Export CSV</span>
+          </button>
+          <button onclick="openResetModal()" class="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span class="hidden sm:inline">Reset Data Awal</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic Content -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 fade-in">
+        <!-- Konten akan dirender di sini -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 flex translate-y-4 items-center gap-2 rounded-xl bg-navy-900 px-4 py-3 text-xs font-medium text-white opacity-0 shadow-xl transition-all duration-300">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-teal-400"></i>
+    <span id="toastMessage">Perubahan disimpan.</span>
+  </div>
+
+  <!-- Modal Universal (Untuk Tambah Data & Konfirmasi Reset tanpa alert/confirm) -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div id="modalBox" class="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 bg-navy-900 px-5 py-3.5 text-white">
+        <h3 id="modalTitle" class="text-sm font-bold">Judul Modal</h3>
+        <button onclick="closeModal()" class="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="max-h-[75vh] overflow-y-auto p-5 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI & DATA AWAL LENGKAP (SIMULASI SIAP DEMO)
+    // =========================================================================
+    const STORAGE_KEY = 'kms_studio_produk_v1';
+    const EVENT_DATE = '2027-01-23'; // Tanggal simulasi utama
+
+    const MENU_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie', subtitle: 'Ringkasan kinerja KMS, validasi SOP, dan progres checklist per divisi.' },
+      { id: 'profil', label: 'Profil & Tim', icon: 'fa-users', subtitle: 'Informasi acara simulasi dan struktur tim panitia pelaksana.' },
+      { id: 'rundown', label: 'Rundown & Vendor', icon: 'fa-calendar-days', subtitle: 'Susunan acara hari H dan monitoring pembayaran vendor.' },
+      { id: 'evaluasi', label: 'Evaluasi (EV & PL)', icon: 'fa-magnifying-glass-chart', subtitle: 'Analisis pelajaran dari 2 acara sebelumnya (EV-001 & EV-002).' },
+      { id: 'sop', label: 'SOP (PG)', icon: 'fa-book-open', subtitle: 'Panduan operasional standar yang diturunkan dari evaluasi.' },
+      { id: 'checklist', label: 'Checklist (CK)', icon: 'fa-list-check', subtitle: 'Kontrol operasional interaktif dengan status, PIC, deadline, dan bukti.' },
+      { id: 'matriks', label: 'Matriks Penelusuran', icon: 'fa-diagram-project', subtitle: 'Keterlacakan end-to-end dari Checklist hingga Evaluasi sumber.' },
+      { id: 'ujicoba', label: 'Uji Coba (UJ)', icon: 'fa-vial-circle-check', subtitle: 'Hasil simulasi penggunaan checklist dan umpan balik penguji.' },
+      { id: 'log', label: 'Log Pembaruan', icon: 'fa-clock-rotate-left', subtitle: 'Riwayat revisi sistem berdasarkan temuan uji coba.' },
+      { id: 'panduan', label: 'Panduan Pakai', icon: 'fa-circle-info', subtitle: 'Cara menggunakan KMS dan alur pemeliharaan pengetahuan.' },
+    ];
+
+    function getDefaultData() {
+      return {
+        profil: {
+          namaAcara: 'Workshop Fotografi Produk untuk UMKM',
+          jenisAcara: 'Workshop (Praktik Intensif)',
+          tanggalSimulasi: '2027-01-23',
+          lokasi: 'Ruang Praktik Kampus (Lab Multimedia Lt. 2)',
+          targetPeserta: 24,
+          namaKelompok: 'Kelompok KMS Studio',
+          deskripsi: 'KMS ini mengubah pengalaman dari 2 workshop fotografi sebelumnya (EV-001 & EV-002) menjadi SOP dan checklist operasional yang terukur, dapat ditelusuri, dan diperbarui pasca uji coba.'
+        },
+        tim: [
+          { id: 'A1', nama: 'Tian Nurani', peran: 'Koordinator Acara', bagianKms: 'SOP & Log Pembaruan', kontak: '0812-3456-7801 / tian@kmsstudio.id', status: 'Siap' },
+          { id: 'A2', nama: 'Niken Dwi Rianti', peran: 'Koordinator Teknis & Vendor', bagianKms: 'Checklist & Vendor', kontak: '0812-3456-7802 / niken@kmsstudio.id', status: 'Siap' },
+          { id: 'A3', nama: 'Dinda Isna N', peran: 'Koordinator Peserta', bagianKms: 'Evaluasi & Uji Coba', kontak: '0812-3456-7803 / dinda@kmsstudio.id', status: 'Siap' },
+          { id: 'A4', nama: 'Nay Tasya Olivia Z', peran: 'Dokumentasi & Konsumsi', bagianKms: 'Matriks & Dashboard', kontak: '0812-3456-7804 / tasya@kmsstudio.id', status: 'Siap' },
+        ],
+        rundown: [
+          { id: 'RD-001', waktu: '08:00 - 08:30', durasi: '30 mnt', kegiatan: 'Registrasi ulang peserta, pembagian kit & pengecekan produk bawaan', pic: 'A3', sop: 'PG-007' },
+          { id: 'RD-002', waktu: '08:30 - 08:45', durasi: '15 mnt', kegiatan: 'Pembukaan, sambutan, & pengantar aturan keamanan studio', pic: 'A1', sop: 'PG-001' },
+          { id: 'RD-003', waktu: '08:45 - 09:30', durasi: '45 mnt', kegiatan: 'Materi inti: Pencahayaan dasar & komposisi foto produk HP', pic: 'A1', sop: 'PG-003' },
+          { id: 'RD-004', waktu: '09:30 - 09:45', durasi: '15 mnt', kegiatan: 'Coffee break & briefing pembagian 4 meja studio praktik', pic: 'A4', sop: 'PG-011' },
+          { id: 'RD-005', waktu: '09:45 - 10:45', durasi: '60 mnt', kegiatan: 'Sesi praktik 1: Foto produk dengan natural light & reflector', pic: 'A2', sop: 'PG-004' },
+          { id: 'RD-006', waktu: '10:45 - 11:20', durasi: '35 mnt', kegiatan: 'Sesi praktik 2: Editing cepat di smartphone & export katalog', pic: 'A2', sop: 'PG-006' },
+          { id: 'RD-007', waktu: '11:20 - 11:45', durasi: '25 mnt', kegiatan: 'Review karya peserta, tanya jawab, & pemilihan foto terbaik', pic: 'A1', sop: 'PG-002' },
+          { id: 'RD-008', waktu: '11:45 - 12:00', durasi: '15 mnt', kegiatan: 'Pengisian survei evaluasi, foto bersama, & pembagian sertifikat', pic: 'A4', sop: 'PG-014' },
+        ],
+        vendor: [
+          { id: 'VN-001', namaLayanan: 'Sewa Lighting & Softbox (2 set)', penyedia: 'LensaPro Rental Banyumas', nilai: 450000, dibayar: 450000, status: 'Lunas', pic: 'A2', catatan: 'Kabel roll sudah termasuk' },
+          { id: 'VN-002', namaLayanan: 'Properti Background & Alas Foto', penyedia: 'StudioProps Purwokerto', nilai: 300000, dibayar: 150000, status: 'DP', pic: 'A2', catatan: 'Pelunasan saat serah terima H-1' },
+          { id: 'VN-003', namaLayanan: 'Catering Snack Box (30 pax)', penyedia: 'Dapur Berkah UMKM', nilai: 450000, dibayar: 450000, status: 'Lunas', pic: 'A4', catatan: '3 menu vegetarian disiapkan' },
+          { id: 'VN-004', namaLayanan: 'Cetak Sertifikat & Modul Ringkas', penyedia: 'Kilat Print Kampus', nilai: 240000, dibayar: 120000, status: 'DP', pic: 'A3', catatan: 'Ambil hasil cetak H-1 jam 15:00' },
+        ],
+        evaluasi: [
+          { id: 'PL-001', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Acara', masalah: 'Pembukaan molor 20 menit karena mic utama bermasalah.', penyebab: 'Tidak ada briefing teknis dan cadangan baterai mic.', dampak: 'Sesi praktik terpotong 20 menit.', solusi: 'Wajibkan cek audio H-1 dan siapkan baterai cadangan.', prioritas: 'Tinggi', rekomendasi: 'Tambahkan checklist soundcheck H-1.', status: 'Disetujui', validator: 'A1' },
+          { id: 'PL-002', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Acara', masalah: 'Sesi review karya terlalu lama dan tidak terstruktur.', penyebab: 'Tidak ada batasan waktu per peserta saat review.', dampak: 'Penutupan melewati jadwal 30 menit.', solusi: 'Batasi review 2 menit per kelompok dengan timer.', prioritas: 'Sedang', rekomendasi: 'Sediakan timer di layar proyektor.', status: 'Disetujui', validator: 'A1' },
+          { id: 'PL-003', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Acara', masalah: 'Materi narasumber terlalu teoritis untuk pemula.', penyebab: 'Slide tidak melalui review kesesuaian dengan panitia.', dampak: 'Peserta kebingungan saat mulai memotret.', solusi: 'Wajibkan review materi H-3 agar fokus 70% praktik.', prioritas: 'Tinggi', rekomendasi: 'Gunakan template slide visual.', status: 'Disetujui', validator: 'A1' },
+          { id: 'PL-004', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Teknis', masalah: 'Jumlah stop kontak di meja praktik kurang.', penyebab: 'Tidak memetakan kebutuhan daya lighting per meja.', dampak: 'Lampu studio saling bergantian dipakai.', solusi: 'Siapkan 1 kabel roll 4 lubang per meja studio.', prioritas: 'Tinggi', rekomendasi: 'Buat denah kelistrikan ruang.', status: 'Disetujui', validator: 'A2' },
+          { id: 'PL-005', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Teknis', masalah: 'Tripod HP beberapa peserta goyang dan patah.', penyebab: 'Hanya mengandalkan peralatan seadanya tanpa cadangan.', dampak: 'Hasil foto peserta blur.', solusi: 'Sediakan minimal 2 tripod cadangan teruji.', prioritas: 'Sedang', rekomendasi: 'Cek fisik baut tripod H-1.', status: 'Disetujui', validator: 'A2' },
+          { id: 'PL-006', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Teknis', masalah: 'Peserta kesulitan download aplikasi editing di lokasi.', penyebab: 'Koneksi Wi-Fi kampus lambat saat diakses 25 orang.', dampak: 'Sesi editing tertunda 15 menit.', solusi: 'Instruksikan instal aplikasi sejak H-2 via grup WA.', prioritas: 'Tinggi', rekomendasi: 'Kirim panduan instalasi bergambar.', status: 'Disetujui', validator: 'A2' },
+          { id: 'PL-007', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Peserta', masalah: 'Antrean registrasi menumpuk di pintu masuk.', penyebab: 'Hanya ada 1 meja registrasi tanpa urutan abjad.', dampak: 'Peserta masuk terlambat ke ruangan.', solusi: 'Bagi meja registrasi menjadi 2 lajur (A-L & M-Z).', prioritas: 'Sedang', rekomendasi: 'Cetak daftar hadir terpisah.', status: 'Disetujui', validator: 'A3' },
+          { id: 'PL-008', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Peserta', masalah: 'Beberapa peserta lupa membawa produk UMKM sendiri.', penyebab: 'Pengingat H-1 dikirim terlalu malam (22:00).', dampak: 'Peserta tidak bisa praktik optimal.', solusi: 'Kirim pesan pengingat H-2 dan H-1 jam 10:00 pagi.', prioritas: 'Tinggi', rekomendasi: 'Siapkan 5 produk dummy cadangan.', status: 'Disetujui', validator: 'A3' },
+          { id: 'PL-009', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Peserta', masalah: 'Sertifikat salah eja nama 3 peserta.', penyebab: 'Tidak ada konfirmasi ulang ejaan nama dari form.', dampak: 'Harus cetak ulang setelah acara.', solusi: 'Kirim rekap ejaan nama di grup H-3 untuk dikoreksi.', prioritas: 'Sedang', rekomendasi: 'Gunakan validasi otomatis di sheet.', status: 'Disetujui', validator: 'A3' },
+          { id: 'PL-010', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Peserta', masalah: 'Tingkat kehadiran hanya 75% dari pendaftar.', penyebab: 'Tidak ada konfirmasi ulang H-1.', dampak: 'Konsumsi dan kursi kosong.', solusi: 'Wajibkan konfirmasi kehadiran H-1 jam 12:00.', prioritas: 'Sedang', rekomendasi: 'Siapkan waitlist 5 orang.', status: 'Disetujui', validator: 'A3' },
+          { id: 'PL-011', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Konsumsi', masalah: 'Snack datang terlambat 40 menit dari vendor.', penyebab: 'Tidak ada konfirmasi jam tiba pagi hari H.', dampak: 'Jadwal coffee break mundur.', solusi: 'Konfirmasi vendor H-1 dan telepon ulang pukul 07:00.', prioritas: 'Tinggi', rekomendasi: 'Tulis alamat ruang secara spesifik.', status: 'Disetujui', validator: 'A4' },
+          { id: 'PL-012', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Konsumsi', masalah: 'Air minum kemasan habis di tengah sesi praktik.', penyebab: 'Hanya pesan 1 botol per peserta tanpa cadangan.', dampak: 'Peserta harus keluar ruangan membeli air.', solusi: 'Sediakan dispenser galon + cadangan 20% gelas.', prioritas: 'Rendah', rekomendasi: 'Simpan stok di belakang ruang.', status: 'Disetujui', validator: 'A4' },
+          { id: 'PL-013', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Konsumsi', masalah: 'Meja konsumsi berantakan penuh sampah gelas.', penyebab: 'Tidak ada tempat sampah dekat meja snack.', dampak: 'Area studio tampak tidak rapi saat difoto.', solusi: 'Sediakan 2 kantong sampah besar terlabel di dekat meja.', prioritas: 'Rendah', rekomendasi: 'Cek kebersihan saat coffee break selesai.', status: 'Disetujui', validator: 'A4' },
+          { id: 'PL-014', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Dokumentasi', masalah: 'Tidak ada foto before-after karya peserta.', penyebab: 'Fotografer fokus hanya pada narasumber.', dampak: 'Materi promosi untuk acara berikutnya kurang kuat.', solusi: 'Buat daftar shot wajib termasuk before-after produk.', prioritas: 'Sedang', rekomendasi: 'Gunakan folder Drive per sesi.', status: 'Disetujui', validator: 'A4' },
+          { id: 'PL-015', ev: 'EV-001', namaEv: 'Workshop Foto Kuliner Rumahan', divisi: 'Dokumentasi', masalah: 'Link survei evaluasi sedikit yang mengisi.', penyebab: 'Link hanya dibagikan via grup WA pasca acara.', dampak: 'Data evaluasi kurang representatif.', solusi: 'Tampilkan QR Code survei di layar sebelum penutupan.', prioritas: 'Tinggi', rekomendasi: 'Jadikan pengisian syarat ambil sertifikat.', status: 'Disetujui', validator: 'A4' },
+          { id: 'PL-016', ev: 'EV-002', namaEv: 'Workshop Foto Kerajinan Lokal', divisi: 'Dokumentasi', masalah: 'File foto dokumentasi tercampur di HP panitia.', penyebab: 'Tidak ada struktur folder cloud sebelum hari H.', dampak: 'Pembuatan laporan LPJ terlambat 3 hari.', solusi: 'Buat folder Google Drive terstruktur sejak H-2.', prioritas: 'Sedang', rekomendasi: 'Unggah foto maksimal H+1.', status: 'Disetujui', validator: 'A4' },
+        ],
+        sop: [
+          { id: 'PG-001', pl: 'PL-001', judul: 'Soundcheck & Baterai Cadangan', divisi: 'Acara', offset: -1, waktuRelatif: 'H-1', langkah: 'Uji mic utama & wireless, siapkan 4 baterai AA baru di kotak P3K teknis.', kriteria: 'Mic jernih tanpa feedback & baterai cadangan tersegel.', versi: '1.0', status: 'Disetujui', validator: 'A2' },
+          { id: 'PG-002', pl: 'PL-002', judul: 'Manajemen Waktu Review Karya', divisi: 'Acara', offset: 0, waktuRelatif: 'Hari H', langkah: 'Batasi review maksimal 2 menit/kelompok menggunakan countdown timer layar proyektor.', kriteria: 'Timer aktif & sesi selesai tepat waktu.', versi: '1.1', status: 'Disetujui', validator: 'A2' },
+          { id: 'PG-003', pl: 'PL-003', judul: 'Kurasi Slide Materi Praktik', divisi: 'Acara', offset: -3, waktuRelatif: 'H-3', langkah: 'Review slide narasumber agar rasio teori:praktik 30:70 dengan contoh visual produk.', kriteria: 'Slide final PDF tersimpan di laptop panitia.', versi: '1.0', status: 'Disetujui', validator: 'A2' },
+          { id: 'PG-004', pl: 'PL-004', judul: 'Pemetaan Daya & Kabel Roll', divisi: 'Teknis', offset: -1, waktuRelatif: 'H-1', langkah: 'Pasang 1 kabel roll 4 lubang SNI di tiap 4 meja studio dan tempel lakban pengaman.', kriteria: 'Foto denah kabel aman dari tersandung.', versi: '1.1', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-005', pl: 'PL-005', judul: 'Inspeksi & Tripod Cadangan', divisi: 'Teknis', offset: -1, waktuRelatif: 'H-1', langkah: 'Cek baut pengunci holder HP pada semua tripod dan siapkan 2 unit cadangan.', kriteria: 'Daftar cek fisik tripod ditandatangani.', versi: '1.0', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-006', pl: 'PL-006', judul: 'Panduan Pra-Instal Aplikasi Edit', divisi: 'Teknis', offset: -2, waktuRelatif: 'H-2', langkah: 'Kirim link resmi & tutorial gambar instalasi Snapseed/Lightroom Mobile di grup WA.', kriteria: 'Screenshot broadcast WA & konfirmasi peserta.', versi: '1.1', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-007', pl: 'PL-007', judul: 'Registrasi Dua Lajur (A-L & M-Z)', divisi: 'Peserta', offset: 0, waktuRelatif: 'Hari H', langkah: 'Bagi meja registrasi menjadi 2 lajur dengan papan penanda jelas dan presensi terpisah.', kriteria: 'Waktu tunggu antre maksimal 3 menit.', versi: '1.0', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-008', pl: 'PL-008', judul: 'Pengingat Bawa Produk & Dummy', divisi: 'Peserta', offset: -2, waktuRelatif: 'H-2', langkah: 'Kirim pengingat bawa produk H-2 & H-1 jam 10:00, siapkan 5 produk dummy.', kriteria: 'Broadcast terkirim & 5 produk dummy tersedia.', versi: '1.0', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-009', pl: 'PL-009', judul: 'Verifikasi Ejaan Sertifikat', divisi: 'Peserta', offset: -3, waktuRelatif: 'H-3', langkah: 'Bagikan tabel nama peserta di grup WA untuk koreksi ejaan sebelum naik cetak.', kriteria: 'Rekap nama terkonfirmasi bebas revisi.', versi: '1.0', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-010', pl: 'PL-010', judul: 'Konfirmasi Kehadiran & Waitlist', divisi: 'Peserta', offset: -1, waktuRelatif: 'H-1', langkah: 'Kirim poll kehadiran H-1 jam 12:00 dan hubungi waitlist jika kursi kosong.', kriteria: 'Daftar final peserta siap cetak.', versi: '1.0', status: 'Disetujui', validator: 'A1' },
+          { id: 'PG-011', pl: 'PL-011', judul: 'Konfirmasi Pengiriman Konsumsi', divisi: 'Konsumsi', offset: 0, waktuRelatif: 'Hari H', langkah: 'Konfirmasi H-1 malam & telepon driver vendor pukul 07:00 pagi hari H.', kriteria: 'Snack tiba maksimal pukul 08:30.', versi: '1.0', status: 'Disetujui', validator: 'A3' },
+          { id: 'PG-012', pl: 'PL-012', judul: 'Penyediaan Air Minum Cadangan', divisi: 'Konsumsi', offset: -1, waktuRelatif: 'H-1', langkah: 'Siapkan 1 galon air + cadangan 20% gelas di belakang ruang praktik.', kriteria: 'Stok air mencukupi hingga penutupan.', versi: '1.0', status: 'Disetujui', validator: 'A3' },
+          { id: 'PG-013', pl: 'PL-013', judul: 'Titik Tempat Sampah Terlabel', divisi: 'Konsumsi', offset: 0, waktuRelatif: 'Hari H', langkah: 'Letakkan 2 kantong sampah besar (Basah/Kering) dekat meja konsumsi.', kriteria: 'Area konsumsi bersih saat foto dokumentasi.', versi: '1.0', status: 'Disetujui', validator: 'A3' },
+          { id: 'PG-014', pl: 'PL-014', judul: 'Shotlist Foto Before-After', divisi: 'Dokumentasi', offset: 0, waktuRelatif: 'Hari H', langkah: 'Ambil foto produk peserta sebelum & sesudah sesi pencahayaan di tiap meja.', kriteria: 'Minimal 10 pasang foto before-after tersimpan.', versi: '1.0', status: 'Disetujui', validator: 'A3' },
+          { id: 'PG-015', pl: 'PL-015', judul: 'QR Code Survei Sebelum Penutupan', divisi: 'Dokumentasi', offset: 0, waktuRelatif: 'Hari H', langkah: 'Tampilkan QR Code survei di layar utama 10 menit sebelum acara selesai.', kriteria: 'Minimal 85% peserta mengisi survei.', versi: '1.0', status: 'Disetujui', validator: 'A3' },
+          { id: 'PG-016', pl: 'PL-016', judul: 'Struktur Folder Cloud Dokumentasi', divisi: 'Dokumentasi', offset: 1, waktuRelatif: 'H+1', langkah: 'Buat folder Drive (01_Persiapan, 02_HariH, 03_BeforeAfter) & unggah file maksimal H+1.', kriteria: 'Link Drive rapi dan dapat diakses tim.', versi: '1.0', status: 'Disetujui', validator: 'A3' },
+        ],
+        checklist: [
+          { id: 'CK-001', pg: 'PG-001', pl: 'PL-001', tugas: 'Lakukan soundcheck mic utama & siapkan 4 baterai AA cadangan', divisi: 'Acara', offset: -1, pic: 'A1', status: 'Selesai', bukti: 'drive.google.com/kms/audio_check_h1.mp4', kendala: 'Tidak ada', tindakLanjut: 'Siap dipakai hari H' },
+          { id: 'CK-002', pg: 'PG-002', pl: 'PL-002', tugas: 'Siapkan countdown timer layar proyektor (2 mnt/kelompok)', divisi: 'Acara', offset: 0, pic: 'A1', status: 'Selesai', bukti: 'timer_online_preset_2mnt.png', kendala: 'Font timer sempat kekecilan saat uji coba', tindakLanjut: 'Sudah diperbesar ke mode fullscreen (v1.1)' },
+          { id: 'CK-003', pg: 'PG-003', pl: 'PL-003', tugas: 'Review slide materi narasumber (rasio 30:70)', divisi: 'Acara', offset: -3, pic: 'A1', status: 'Selesai', bukti: 'Slide_Workshop_Final_v2.pdf', kendala: 'Tidak ada', tindakLanjut: 'Backup ke flashdisk' },
+          { id: 'CK-004', pg: 'PG-004', pl: 'PL-004', tugas: 'Pasang kabel roll 4 lubang SNI di 4 meja + lakban pengaman', divisi: 'Teknis', offset: -1, pic: 'A2', status: 'Selesai', bukti: 'foto_denah_kabel_aman.jpg', kendala: 'Lakban kertas mudah lepas di lantai keramik', tindakLanjut: 'Diganti lakban kain hitam/gaffer tape (v1.1)' },
+          { id: 'CK-005', pg: 'PG-005', pl: 'PL-005', tugas: 'Cek baut pengunci tripod & siapkan 2 unit cadangan', divisi: 'Teknis', offset: -1, pic: 'A2', status: 'Selesai', bukti: 'form_cek_tripod_signed.pdf', kendala: '1 baut longgar', tindakLanjut: 'Sudah dikencangkan & diberi label OK' },
+          { id: 'CK-006', pg: 'PG-006', pl: 'PL-006', tugas: 'Kirim panduan pra-instal aplikasi edit foto ke grup WA', divisi: 'Teknis', offset: -2, pic: 'A2', status: 'Selesai', bukti: 'ss_broadcast_wa_aplikasi.png', kendala: 'Link iOS sempat salah arah', tindakLanjut: 'Sudah kirim link App Store & Play Store terpisah (v1.1)' },
+          { id: 'CK-007', pg: 'PG-007', pl: 'PL-007', tugas: 'Siapkan 2 meja registrasi (A-L & M-Z) beserta daftar hadir', divisi: 'Peserta', offset: 0, pic: 'A3', status: 'Berjalan', bukti: 'daftar_hadir_2_lajur.xlsx', kendala: 'Tidak ada', tindakLanjut: 'Print H-1 sore' },
+          { id: 'CK-008', pg: 'PG-008', pl: 'PL-008', tugas: 'Kirim pengingat bawa produk H-2/H-1 & siapkan 5 dummy', divisi: 'Peserta', offset: -2, pic: 'A3', status: 'Selesai', bukti: 'foto_5_produk_dummy.jpg', kendala: 'Tidak ada', tindakLanjut: 'Sudah dikemas dalam kotak' },
+          { id: 'CK-009', pg: 'PG-009', pl: 'PL-009', tugas: 'Konfirmasi ejaan nama peserta untuk sertifikat via grup', divisi: 'Peserta', offset: -3, pic: 'A3', status: 'Selesai', bukti: 'rekap_nama_sertifikat_ok.pdf', kendala: '2 peserta minta tambah gelar', tindakLanjut: 'Sudah diperbaiki sebelum cetak' },
+          { id: 'CK-010', pg: 'PG-010', pl: 'PL-010', tugas: 'Rekap konfirmasi kehadiran H-1 & hubungi waitlist', divisi: 'Peserta', offset: -1, pic: 'A3', status: 'Berjalan', bukti: 'poll_kehadiran_wa.png', kendala: 'Menunggu 2 balasan peserta', tindakLanjut: 'Follow up jam 14:00' },
+          { id: 'CK-011', pg: 'PG-011', pl: 'PL-011', tugas: 'Konfirmasi vendor catering snack tiba maks 08:30', divisi: 'Konsumsi', offset: 0, pic: 'A4', status: 'Belum mulai', bukti: 'chat_konfirmasi_vendor.png', kendala: '-', tindakLanjut: 'Telepon driver 07:00 hari H' },
+          { id: 'CK-012', pg: 'PG-012', pl: 'PL-012', tugas: 'Siapkan galon air minum + cadangan 20% gelas', divisi: 'Konsumsi', offset: -1, pic: 'A4', status: 'Selesai', bukti: 'nota_galon_air.jpg', kendala: 'Tidak ada', tindakLanjut: 'Simpan di pojok belakang' },
+          { id: 'CK-013', pg: 'PG-013', pl: 'PL-013', tugas: 'Pasang 2 kantong sampah besar terlabel di meja snack', divisi: 'Konsumsi', offset: 0, pic: 'A4', status: 'Belum mulai', bukti: '-', kendala: '-', tindakLanjut: 'Pasang 07:30 hari H' },
+          { id: 'CK-014', pg: 'PG-014', pl: 'PL-014', tugas: 'Cetak shotlist wajib termasuk 10 pasang before-after', divisi: 'Dokumentasi', offset: 0, pic: 'A4', status: 'Berjalan', bukti: 'shotlist_dokumentasi.pdf', kendala: 'Tidak ada', tindakLanjut: 'Koordinasi dengan fotografer' },
+          { id: 'CK-015', pg: 'PG-015', pl: 'PL-015', tugas: 'Buat slide QR Code survei evaluasi akhir', divisi: 'Dokumentasi', offset: 0, pic: 'A4', status: 'Selesai', bukti: 'slide_qr_survei.png', kendala: 'Tidak ada', tindakLanjut: 'Sisipkan di slide penutup' },
+          { id: 'CK-016', pg: 'PG-016', pl: 'PL-016', tugas: 'Buat struktur folder Google Drive & upload maks H+1', divisi: 'Dokumentasi', offset: 1, pic: 'A4', status: 'Terhambat', bukti: 'drive.google.com/kms_root', kendala: 'Izin akses folder belum dibuka ke semua tim', tindakLanjut: 'Ubah setting akses ke Editor tim' },
+        ],
+        ujicoba: [
+          { id: 'UJ-001', ck: 'CK-001', tanggal: '2027-01-10', penguji: 'A3', hasil: 'Berhasil', bukti: 'video_uji_mic.mp4', umpanBalik: 'Mic langsung terhubung dan jernih.', usulanRevisi: '-' },
+          { id: 'UJ-002', ck: 'CK-002', tanggal: '2027-01-10', penguji: 'A3', hasil: 'Perlu Revisi', bukti: 'foto_layar_timer.jpg', umpanBalik: 'Angka timer tidak terbaca jelas dari baris belakang.', usulanRevisi: 'Gunakan timer fullscreen kontras tinggi.' },
+          { id: 'UJ-003', ck: 'CK-003', tanggal: '2027-01-10', penguji: 'A2', hasil: 'Berhasil', bukti: 'catatan_review_slide.pdf', umpanBalik: 'Contoh foto produk sangat membantu.', usulanRevisi: '-' },
+          { id: 'UJ-004', ck: 'CK-004', tanggal: '2027-01-10', penguji: 'A4', hasil: 'Perlu Revisi', bukti: 'foto_lakban_lepas.jpg', umpanBalik: 'Lakban kertas terkelupas saat diinjak peserta simulasi.', usulanRevisi: 'Ganti standar ke gaffer tape/lakban kain.' },
+          { id: 'UJ-005', ck: 'CK-005', tanggal: '2027-01-10', penguji: 'A4', hasil: 'Berhasil', bukti: 'cek_tripod_simulasi.jpg', umpanBalik: 'Semua tripod kokoh menahan HP besar.', usulanRevisi: '-' },
+          { id: 'UJ-006', ck: 'CK-006', tanggal: '2027-01-10', penguji: 'A1', hasil: 'Perlu Revisi', bukti: 'ss_link_ios_error.png', umpanBalik: 'Link download mengarah ke Play Store saja.', usulanRevisi: 'Pisahkan tautan Android dan iOS.' },
+          { id: 'UJ-007', ck: 'CK-007', tanggal: '2027-01-10', penguji: 'A1', hasil: 'Berhasil', bukti: 'log_waktu_registrasi.xlsx', umpanBalik: 'Antrean lancar, rata-rata 1 menit/orang.', usulanRevisi: '-' },
+          { id: 'UJ-008', ck: 'CK-008', tanggal: '2027-01-10', penguji: 'A2', hasil: 'Berhasil', bukti: 'foto_dummy_produk.jpg', umpanBalik: 'Produk dummy cukup representatif.', usulanRevisi: '-' },
+          { id: 'UJ-009', ck: 'CK-009', tanggal: '2027-01-10', penguji: 'A4', hasil: 'Berhasil', bukti: 'rekap_koreksi_nama.pdf', umpanBalik: 'Format rekap mudah dicek peserta.', usulanRevisi: '-' },
+          { id: 'UJ-010', ck: 'CK-010', tanggal: '2027-01-10', penguji: 'A1', hasil: 'Berhasil', bukti: 'ss_poll_wa.png', umpanBalik: 'Respons cepat karena pakai poll.', usulanRevisi: '-' },
+          { id: 'UJ-011', ck: 'CK-011', tanggal: '2027-01-10', penguji: 'A3', hasil: 'Berhasil', bukti: 'log_telp_vendor.jpg', umpanBalik: 'Vendor merespons & memahami denah kampus.', usulanRevisi: '-' },
+          { id: 'UJ-012', ck: 'CK-012', tanggal: '2027-01-10', penguji: 'A2', hasil: 'Berhasil', bukti: 'cek_stok_galon.jpg', umpanBalik: 'Area dispenser rapi dan mudah dijangkau.', usulanRevisi: '-' },
+          { id: 'UJ-013', ck: 'CK-013', tanggal: '2027-01-10', penguji: 'A1', hasil: 'Berhasil', bukti: 'foto_tempat_sampah.jpg', umpanBalik: 'Label jelas (Organik/Anorganik).', usulanRevisi: '-' },
+          { id: 'UJ-014', ck: 'CK-014', tanggal: '2027-01-10', penguji: 'A2', hasil: 'Berhasil', bukti: 'contoh_before_after.jpg', umpanBalik: 'Shotlist jelas untuk diikuti fotografer.', usulanRevisi: '-' },
+          { id: 'UJ-015', ck: 'CK-015', tanggal: '2027-01-10', penguji: 'A3', hasil: 'Berhasil', bukti: 'test_scan_qr.jpg', umpanBalik: 'QR cepat discan dari jarak 4 meter.', usulanRevisi: '-' },
+          { id: 'UJ-016', ck: 'CK-016', tanggal: '2027-01-10', penguji: 'A2', hasil: 'Perlu Revisi', bukti: 'ss_drive_restricted.png', umpanBalik: 'Tim lain masih perlu request akses.', usulanRevisi: 'Ubah izin folder utama sebelum hari H.' },
+        ],
+        logPembaruan: [
+          { id: 'LG-001', tanggal: '2027-01-11', idUji: 'UJ-002', idUbah: 'CK-002 / PG-002', sebelum: 'Timer standar di pojok layar presentasi.', sesudah: 'Timer fullscreen kontras tinggi di layar proyektor.', alasan: 'Tidak terbaca jelas dari baris belakang saat simulasi.', pengubah: 'A1', validator: 'A2', status: 'Diterapkan', versiBaru: '1.1' },
+          { id: 'LG-002', tanggal: '2027-01-11', idUji: 'UJ-004', idUbah: 'CK-004 / PG-004', sebelum: 'Kabel direkatkan dengan lakban kertas biasa.', sesudah: 'Wajib menggunakan gaffer tape/lakban kain hitam.', alasan: 'Lakban kertas mudah lepas dan berisiko membuat tersandung.', pengubah: 'A2', validator: 'A1', status: 'Diterapkan', versiBaru: '1.1' },
+          { id: 'LG-003', tanggal: '2027-01-12', idUji: 'UJ-006', idUbah: 'CK-006 / PG-006', sebelum: 'Satu link download aplikasi (Android saja).', sesudah: 'Pisahkan link resmi Google Play Store dan App Store iOS.', alasan: 'Peserta pengguna iOS kesulitan saat uji coba.', pengubah: 'A2', validator: 'A3', status: 'Diterapkan', versiBaru: '1.1' },
+          { id: 'LG-004', tanggal: '2027-01-12', idUji: 'UJ-016', idUbah: 'CK-016 / PG-016', sebelum: 'Folder Drive hanya dibuat tanpa pengaturan akses tim.', sesudah: 'Tambahkan langkah setting akses Editor untuk email seluruh panitia.', alasan: 'Menghindari hambatan unggah dokumentasi pasca acara.', pengubah: 'A4', validator: 'A1', status: 'Diterapkan', versiBaru: '1.1' },
+        ]
+      };
+    }
+
+    // State global
+    let appData = loadData();
+    let currentTab = 'dashboard';
+    let checklistFilter = { search: '', divisi: 'Semua', status: 'Semua' };
+    let chartInstances = {};
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        return JSON.parse(raw);
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveData(msg = 'Perubahan disimpan otomatis.') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        showToast(msg, 'success');
+      } catch (e) {
+        showToast('Gagal menyimpan ke localStorage.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 2. HELPER FUNCTIONS
+    // =========================================================================
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function getDeadlineDate(offsetDays) {
+      const base = new Date(appData.profil.tanggalSimulasi || EVENT_DATE);
+      base.setDate(base.getDate() + Number(offsetDays || 0));
+      return base.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function getTimName(id) {
+      const member = appData.tim.find(t => t.id === id);
+      return member ? `${id} - ${member.nama.split(' ')[0]}` : id;
+    }
+
+    function badgeStatus(status) {
+      const map = {
+        'Selesai': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Disetujui': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Berhasil': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Diterapkan': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Lunas': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Siap': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Terhubung': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Berjalan': 'bg-blue-50 text-blue-700 border-blue-200',
+        'DP': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Perlu Revisi': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Belum mulai': 'bg-slate-100 text-slate-600 border-slate-200',
+        'Terhambat': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Tinggi': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Sedang': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Rendah': 'bg-slate-100 text-slate-600 border-slate-200',
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${cls}">${status}</span>`;
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-teal-400';
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function openModal(title, bodyHTML) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 3. NAVIGASI & RENDER UTAMA
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = MENU_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${active ? 'bg-teal-500 text-white shadow-md shadow-teal-500/20' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
+            <i class="fa-solid ${item.icon} w-5 text-center ${active ? 'text-white' : 'text-slate-400'}"></i>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      toggleSidebar(false);
+      renderSidebar();
+      const meta = MENU_ITEMS.find(m => m.id === tabId) || MENU_ITEMS[0];
+      document.getElementById('pageTitle').textContent = meta.label;
+      document.getElementById('pageSubtitle').textContent = meta.subtitle;
+      renderMainContent();
+    }
+
+    function renderMainContent() {
+      const container = document.getElementById('mainContent');
+      // Bersihkan chart lama jika ada
+      Object.values(chartInstances).forEach(c => c.destroy && c.destroy());
+      chartInstances = {};
+
+      switch (currentTab) {
+        case 'dashboard': container.innerHTML = viewDashboard(); initDashboardCharts(); break;
+        case 'profil': container.innerHTML = viewProfil(); break;
+        case 'rundown': container.innerHTML = viewRundownVendor(); break;
+        case 'evaluasi': container.innerHTML = viewEvaluasi(); break;
+        case 'sop': container.innerHTML = viewSOP(); break;
+        case 'checklist': container.innerHTML = viewChecklist(); break;
+        case 'matriks': container.innerHTML = viewMatriks(); break;
+        case 'ujicoba': container.innerHTML = viewUjiCoba(); break;
+        case 'log': container.innerHTML = viewLog(); break;
+        case 'panduan': container.innerHTML = viewPanduan(); break;
+        default: container.innerHTML = viewDashboard();
+      }
+    }
+
+    // =========================================================================
+    // 4. VIEW: DASHBOARD
+    // =========================================================================
+    function viewDashboard() {
+      const totalCK = appData.checklist.length;
+      const selesaiBukti = appData.checklist.filter(c => c.status === 'Selesai' && c.bukti && c.bukti !== '-').length;
+      const sopApproved = appData.sop.filter(s => s.status === 'Disetujui').length;
+      const ujiBerhasil = appData.ujicoba.filter(u => u.hasil === 'Berhasil').length;
+      const ujiRevisi = appData.ujicoba.filter(u => u.hasil === 'Perlu Revisi').length;
+      const totalLog = appData.logPembaruan.length;
+      const terhambat = appData.checklist.filter(c => c.status === 'Terhambat');
+      const belumPic = appData.checklist.filter(c => !c.pic);
+
+      const divisiList = ['Acara', 'Teknis', 'Peserta', 'Konsumsi', 'Dokumentasi'];
+      const divStats = divisiList.map(d => {
+        const items = appData.checklist.filter(c => c.divisi === d);
+        const done = items.filter(c => c.status === 'Selesai').length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        return { divisi: d, total: items.length, done, pct };
+      });
+
+      return `
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Checklist</span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-800"><i class="fa-solid fa-list-check"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-navy-900">${totalCK}</p>
+            <p class="mt-1 text-[11px] text-slate-500">100% terhubung ke SOP & PL</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Selesai dgn Bukti</span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600"><i class="fa-solid fa-circle-check"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-teal-700">${selesaiBukti} <span class="text-sm font-medium text-slate-400">/ ${totalCK}</span></p>
+            <p class="mt-1 text-[11px] text-teal-600">${Math.round((selesaiBukti/totalCK)*100)}% terverifikasi bukti</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">SOP Disetujui</span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-700"><i class="fa-solid fa-book-open"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-navy-900">${sopApproved} <span class="text-sm font-medium text-slate-400">/ ${appData.sop.length}</span></p>
+            <p class="mt-1 text-[11px] text-slate-500">Divalidasi lintas anggota</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Uji Coba Berhasil</span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="fa-solid fa-vial-circle-check"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-amber-700">${ujiBerhasil} <span class="text-sm font-medium text-slate-400">/ ${appData.ujicoba.length}</span></p>
+            <p class="mt-1 text-[11px] text-amber-600">${ujiRevisi} skenario perlu revisi</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Log Pembaruan</span>
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700"><i class="fa-solid fa-clock-rotate-left"></i></span>
+            </div>
+            <p class="mt-2 text-2xl font-extrabold text-navy-900">${totalLog}</p>
+            <p class="mt-1 text-[11px] text-slate-500">Semua versi 1.1 diterapkan</p>
+          </div>
+        </div>
+
+        <!-- Peringatan Tindak Lanjut Otomatis -->
+        <div class="mt-5 rounded-2xl border ${terhambat.length || belumPic.length ? 'border-amber-200 bg-amber-50/70' : 'border-teal-200 bg-teal-50/70'} p-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${terhambat.length || belumPic.length ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-700'}">
+                <i class="fa-solid ${terhambat.length || belumPic.length ? 'fa-triangle-exclamation' : 'fa-shield-check'}"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold ${terhambat.length || belumPic.length ? 'text-amber-900' : 'text-teal-900'}">Peringatan Tindak Lanjut Otomatis</h3>
+                <p class="mt-0.5 text-xs ${terhambat.length || belumPic.length ? 'text-amber-800' : 'text-teal-800'}">
+                  ${terhambat.length > 0 ? `Terdapat <strong>${terhambat.length} checklist berstatus Terhambat</strong> (${terhambat.map(t => t.id).join(', ')}). ` : 'Tidak ada checklist yang terhambat. '}
+                  ${belumPic.length > 0 ? `<strong>${belumPic.length} langkah</strong> belum memiliki PIC.` : 'Seluruh langkah sudah memiliki PIC.'}
+                </p>
+              </div>
+            </div>
+            <button onclick="switchTab('checklist')" class="rounded-lg bg-navy-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-800">
+              Cek Checklist <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grafik Progres & Distribusi -->
+        <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2">
+            <div class="mb-4 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-navy-900">Progres Checklist per Divisi</h3>
+                <p class="text-xs text-slate-500">Perbandingan tugas selesai terhadap total per divisi.</p>
+              </div>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="barDivisiChart"></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div class="mb-4">
+              <h3 class="text-sm font-bold text-navy-900">Distribusi Status Checklist</h3>
+              <p class="text-xs text-slate-500">Kondisi terkini seluruh item.</p>
+            </div>
+            <div class="h-56 w-full">
+              <canvas id="donutStatusChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Ringkasan Divisi -->
+        <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-bold text-navy-900">Rekap Progres per Divisi</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Divisi</th>
+                  <th class="px-5 py-3 font-semibold">Total Item</th>
+                  <th class="px-5 py-3 font-semibold">Selesai</th>
+                  <th class="px-5 py-3 font-semibold">Persentase</th>
+                  <th class="px-5 py-3 font-semibold">Progress Bar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${divStats.map(s => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-5 py-3 font-semibold text-navy-900">${s.divisi}</td>
+                    <td class="px-5 py-3">${s.total}</td>
+                    <td class="px-5 py-3 font-semibold text-teal-700">${s.done}</td>
+                    <td class="px-5 py-3 font-semibold">${s.pct}%</td>
+                    <td class="w-48 px-5 py-3">
+                      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-teal-500 transition-all" style="width:${s.pct}%"></div>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function initDashboardCharts() {
+      const divisiList = ['Acara', 'Teknis', 'Peserta', 'Konsumsi', 'Dokumentasi'];
+      const doneData = divisiList.map(d => appData.checklist.filter(c => c.divisi === d && c.status === 'Selesai').length);
+      const sisaData = divisiList.map(d => appData.checklist.filter(c => c.divisi === d && c.status !== 'Selesai').length);
+
+      const barCtx = document.getElementById('barDivisiChart');
+      if (barCtx) {
+        chartInstances.bar = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: divisiList,
+            datasets: [
+              { label: 'Selesai', data: doneData, backgroundColor: '#14b8a6', borderRadius: 6 },
+              { label: 'Belum Selesai / Berjalan', data: sisaData, backgroundColor: '#cbd5e1', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+            },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      const statusLabels = ['Selesai', 'Berjalan', 'Belum mulai', 'Terhambat'];
+      const statusCounts = statusLabels.map(st => appData.checklist.filter(c => c.status === st).length);
+      const donutCtx = document.getElementById('donutStatusChart');
+      if (donutCtx) {
+        chartInstances.donut = new Chart(donutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: statusLabels,
+            datasets: [{
+              data: statusCounts,
+              backgroundColor: ['#14b8a6', '#3b82f6', '#94a3b8', '#f43f5e'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. VIEW: PROFIL & TIM
+    // =========================================================================
+    function viewProfil() {
+      const p = appData.profil;
+      return `
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+              <div>
+                <span class="rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-semibold text-navy-800">${p.jenisAcara}</span>
+                <h3 class="mt-2 text-lg font-extrabold text-navy-900">${p.namaAcara}</h3>
+              </div>
+              <span class="rounded-xl bg-teal-50 p-2.5 text-teal-600"><i class="fa-solid fa-camera-retro text-xl"></i></span>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-slate-600">${p.deskripsi}</p>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="rounded-xl bg-slate-50 p-3">
+                <p class="text-[11px] text-slate-500">Tanggal Simulasi</p>
+                <p class="mt-0.5 text-sm font-bold text-navy-900">23 Jan 2027</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3">
+                <p class="text-[11px] text-slate-500">Target Peserta</p>
+                <p class="mt-0.5 text-sm font-bold text-navy-900">${p.targetPeserta} Peserta</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3">
+                <p class="text-[11px] text-slate-500">Nama Kelompok</p>
+                <p class="mt-0.5 text-sm font-bold text-navy-900">${p.namaKelompok}</p>
+              </div>
+            </div>
+            <div class="mt-3 rounded-xl bg-slate-50 p-3">
+              <p class="text-[11px] text-slate-500">Lokasi Acara</p>
+              <p class="mt-0.5 text-sm font-bold text-navy-900"><i class="fa-solid fa-location-dot mr-1.5 text-teal-600"></i>${p.lokasi}</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-navy-900 p-5 text-white shadow-xs">
+            <h3 class="text-sm font-bold text-teal-300"><i class="fa-solid fa-layer-group mr-1.5"></i>Acara Acuan (Evaluasi)</h3>
+            <div class="mt-3 space-y-3 text-xs">
+              <div class="rounded-xl bg-white/10 p-3">
+                <span class="font-bold text-amber-300">EV-001</span>
+                <p class="mt-1 font-semibold text-white">Workshop Foto Kuliner Rumahan</p>
+                <p class="mt-0.5 text-slate-300">Sumber pelajaran PL-001, 002, 004, 007, 008, 011, 013, 015.</p>
+              </div>
+              <div class="rounded-xl bg-white/10 p-3">
+                <span class="font-bold text-amber-300">EV-002</span>
+                <p class="mt-1 font-semibold text-white">Workshop Foto Kerajinan Lokal</p>
+                <p class="mt-0.5 text-slate-300">Sumber pelajaran PL-003, 005, 006, 009, 010, 012, 014, 016.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-bold text-navy-900">Tim Panitia & Pembagian Peran KMS</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">ID</th>
+                  <th class="px-5 py-3 font-semibold">Nama Anggota</th>
+                  <th class="px-5 py-3 font-semibold">Peran Acara</th>
+                  <th class="px-5 py-3 font-semibold">Bagian Utama KMS</th>
+                  <th class="px-5 py-3 font-semibold">Kontak Internal</th>
+                  <th class="px-5 py-3 font-semibold">Kesiapan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.tim.map(t => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-5 py-3 font-bold text-navy-900">${t.id}</td>
+                    <td class="px-5 py-3 font-semibold">${t.nama}</td>
+                    <td class="px-5 py-3">${t.peran}</td>
+                    <td class="px-5 py-3 text-teal-700 font-medium">${t.bagianKms}</td>
+                    <td class="px-5 py-3 text-slate-500">${t.kontak}</td>
+                    <td class="px-5 py-3">${badgeStatus(t.status)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. VIEW: RUNDOWN & VENDOR
+    // =========================================================================
+    function viewRundownVendor() {
+      const totalNilai = appData.vendor.reduce((a, b) => a + b.nilai, 0);
+      const totalDibayar = appData.vendor.reduce((a, b) => a + b.dibayar, 0);
+      const totalSisa = totalNilai - totalDibayar;
+
+      return `
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-bold text-navy-900"><i class="fa-regular fa-clock mr-1.5 text-teal-600"></i>Rundown Acara Hari H (08:00 - 12:00)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">ID</th>
+                  <th class="px-4 py-3 font-semibold">Waktu</th>
+                  <th class="px-4 py-3 font-semibold">Durasi</th>
+                  <th class="px-4 py-3 font-semibold">Kegiatan</th>
+                  <th class="px-4 py-3 font-semibold">PIC</th>
+                  <th class="px-4 py-3 font-semibold">SOP Terkait</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.rundown.map(r => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-4 py-3 font-bold text-navy-900">${r.id}</td>
+                    <td class="px-4 py-3 font-medium whitespace-nowrap">${r.waktu}</td>
+                    <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${r.durasi}</td>
+                    <td class="px-4 py-3">${r.kegiatan}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">${getTimName(r.pic)}</td>
+                    <td class="px-4 py-3"><span class="rounded bg-navy-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-navy-800">${r.sop}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <p class="text-xs text-slate-500">Total Nilai Vendor</p>
+            <p class="mt-1 text-lg font-extrabold text-navy-900">${formatRupiah(totalNilai)}</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <p class="text-xs text-slate-500">Sudah Dibayar</p>
+            <p class="mt-1 text-lg font-extrabold text-teal-700">${formatRupiah(totalDibayar)}</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <p class="text-xs text-slate-500">Sisa Pembayaran</p>
+            <p class="mt-1 text-lg font-extrabold text-amber-600">${formatRupiah(totalSisa)}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-bold text-navy-900"><i class="fa-solid fa-handshake mr-1.5 text-teal-600"></i>Daftar Vendor & Status Pembayaran</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">ID</th>
+                  <th class="px-4 py-3 font-semibold">Layanan</th>
+                  <th class="px-4 py-3 font-semibold">Penyedia</th>
+                  <th class="px-4 py-3 font-semibold text-right">Nilai Disepakati</th>
+                  <th class="px-4 py-3 font-semibold text-right">Dibayar</th>
+                  <th class="px-4 py-3 font-semibold text-right">Sisa Otomatis</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold">PIC</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.vendor.map(v => {
+                  const sisa = v.nilai - v.dibayar;
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-4 py-3 font-bold text-navy-900">${v.id}</td>
+                      <td class="px-4 py-3 font-medium">${v.namaLayanan}</td>
+                      <td class="px-4 py-3 text-slate-600">${v.penyedia}</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap">${formatRupiah(v.nilai)}</td>
+                      <td class="px-4 py-3 text-right text-teal-700 whitespace-nowrap">${formatRupiah(v.dibayar)}</td>
+                      <td class="px-4 py-3 text-right font-semibold ${sisa > 0 ? 'text-amber-600' : 'text-slate-400'} whitespace-nowrap">${formatRupiah(sisa)}</td>
+                      <td class="px-4 py-3">${badgeStatus(v.status)}</td>
+                      <td class="px-4 py-3 whitespace-nowrap">${getTimName(v.pic)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. VIEW: EVALUASI (EV & PL)
+    // =========================================================================
+    function viewEvaluasi() {
+      return `
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-600">Total <strong>${appData.evaluasi.length} pelajaran</strong> terekstrak dari EV-001 & EV-002.</p>
+          <button onclick="openAddEvaluasiModal()" class="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800">
+            <i class="fa-solid fa-plus"></i> Tambah Data Evaluasi
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-3 py-3 font-semibold">ID PL</th>
+                  <th class="px-3 py-3 font-semibold">Sumber EV</th>
+                  <th class="px-3 py-3 font-semibold">Divisi</th>
+                  <th class="px-3 py-3 font-semibold min-w-[200px]">Masalah & Penyebab</th>
+                  <th class="px-3 py-3 font-semibold min-w-[180px]">Solusi / Rekomendasi</th>
+                  <th class="px-3 py-3 font-semibold">Prioritas</th>
+                  <th class="px-3 py-3 font-semibold">Status</th>
+                  <th class="px-3 py-3 font-semibold">Validator</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.evaluasi.map(e => `
+                  <tr class="align-top hover:bg-slate-50/70">
+                    <td class="px-3 py-3 font-bold text-navy-900 whitespace-nowrap">${e.id}</td>
+                    <td class="px-3 py-3 whitespace-nowrap"><span class="rounded bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800">${e.ev}</span></td>
+                    <td class="px-3 py-3 font-medium">${e.divisi}</td>
+                    <td class="px-3 py-3">
+                      <p class="font-semibold text-slate-800">${e.masalah}</p>
+                      <p class="mt-0.5 text-[11px] text-slate-500"><strong>Sebab:</strong> ${e.penyebab}</p>
+                    </td>
+                    <td class="px-3 py-3">
+                      <p class="text-slate-800">${e.solusi}</p>
+                      <p class="mt-0.5 text-[11px] text-teal-700"><strong>Rek:</strong> ${e.rekomendasi}</p>
+                    </td>
+                    <td class="px-3 py-3">${badgeStatus(e.prioritas)}</td>
+                    <td class="px-3 py-3">${badgeStatus(e.status)}</td>
+                    <td class="px-3 py-3 whitespace-nowrap">${getTimName(e.validator)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddEvaluasiModal() {
+      const nextNum = String(appData.evaluasi.length + 1).padStart(3, '0');
+      openModal('Tambah Pelajaran Evaluasi Baru', `
+        <form onsubmit="submitAddEvaluasi(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">ID Pelajaran</label>
+              <input name="id" value="PL-${nextNum}" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Sumber Event</label>
+              <select name="ev" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option value="EV-001">EV-001 (Kuliner)</option>
+                <option value="EV-002">EV-002 (Kerajinan)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Divisi</label>
+              <select name="divisi" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option>Acara</option><option>Teknis</option><option>Peserta</option><option>Konsumsi</option><option>Dokumentasi</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Prioritas</label>
+              <select name="prioritas" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option>Tinggi</option><option>Sedang</option><option>Rendah</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Masalah</label>
+            <input name="masalah" required placeholder="Deskripsikan masalah yang terjadi..." class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Penyebab</label>
+            <input name="penyebab" required placeholder="Akar penyebab masalah..." class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Solusi & Rekomendasi</label>
+            <textarea name="solusi" required rows="2" placeholder="Langkah perbaikan..." class="w-full rounded-lg border border-slate-300 px-3 py-2"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+            <button type="submit" class="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">Simpan Pelajaran</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitAddEvaluasi(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      appData.evaluasi.push({
+        id: f.get('id'),
+        ev: f.get('ev'),
+        namaEv: f.get('ev') === 'EV-001' ? 'Workshop Foto Kuliner Rumahan' : 'Workshop Foto Kerajinan Lokal',
+        divisi: f.get('divisi'),
+        masalah: f.get('masalah'),
+        penyebab: f.get('penyebab'),
+        dampak: 'Memengaruhi kualitas acara',
+        solusi: f.get('solusi'),
+        prioritas: f.get('prioritas'),
+        rekomendasi: f.get('solusi'),
+        status: 'Disetujui',
+        validator: 'A1'
+      });
+      saveData('Data evaluasi baru ditambahkan.');
+      closeModal();
+      renderMainContent();
+    }
+
+    // =========================================================================
+    // 8. VIEW: SOP (PG)
+    // =========================================================================
+    function viewSOP() {
+      return `
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-bold text-navy-900">Standar Operasional Prosedur (PG-001 s.d. PG-016)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-3 py-3 font-semibold">ID SOP</th>
+                  <th class="px-3 py-3 font-semibold">Sumber PL</th>
+                  <th class="px-3 py-3 font-semibold">Judul & Langkah Kerja</th>
+                  <th class="px-3 py-3 font-semibold">Kriteria Selesai / Bukti</th>
+                  <th class="px-3 py-3 font-semibold">Divisi</th>
+                  <th class="px-3 py-3 font-semibold">Waktu</th>
+                  <th class="px-3 py-3 font-semibold">Versi</th>
+                  <th class="px-3 py-3 font-semibold">Status</th>
+                  <th class="px-3 py-3 font-semibold">Validator</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.sop.map(s => `
+                  <tr class="align-top hover:bg-slate-50/70">
+                    <td class="px-3 py-3 font-bold text-navy-900 whitespace-nowrap">${s.id}</td>
+                    <td class="px-3 py-3 whitespace-nowrap"><span class="rounded bg-navy-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-navy-800">${s.pl}</span></td>
+                    <td class="px-3 py-3 min-w-[230px]">
+                      <p class="font-semibold text-slate-800">${s.judul}</p>
+                      <p class="mt-0.5 text-[11px] text-slate-500">${s.langkah}</p>
+                    </td>
+                    <td class="px-3 py-3 min-w-[160px] text-slate-600">${s.kriteria}</td>
+                    <td class="px-3 py-3">${s.divisi}</td>
+                    <td class="px-3 py-3 whitespace-nowrap font-medium">${s.waktuRelatif}</td>
+                    <td class="px-3 py-3 whitespace-nowrap">
+                      <span class="rounded-full px-2 py-0.5 text-[11px] font-bold ${s.versi === '1.1' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">v${s.versi}</span>
+                    </td>
+                    <td class="px-3 py-3">${badgeStatus(s.status)}</td>
+                    <td class="px-3 py-3 whitespace-nowrap">${getTimName(s.validator)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VIEW: CHECKLIST INTERAKTIF (CK)
+    // =========================================================================
+    function viewChecklist() {
+      const filtered = appData.checklist.filter(c => {
+        const matchDiv = checklistFilter.divisi === 'Semua' || c.divisi === checklistFilter.divisi;
+        const matchStat = checklistFilter.status === 'Semua' || c.status === checklistFilter.status;
+        const q = checklistFilter.search.toLowerCase();
+        const matchQ = !q || c.id.toLowerCase().includes(q) || c.tugas.toLowerCase().includes(q) || c.bukti.toLowerCase().includes(q);
+        return matchDiv && matchStat && matchQ;
+      });
+
+      return `
+        <!-- Toolbar Filter & Aksi -->
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+              <input type="text" value="${checklistFilter.search}" oninput="updateChecklistFilter('search', this.value)" placeholder="Cari ID, tugas, bukti..." class="rounded-lg border border-slate-300 py-1.5 pl-8 pr-3 text-xs focus:border-teal-500 focus:outline-none" />
+            </div>
+            <select onchange="updateChecklistFilter('divisi', this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-500 focus:outline-none">
+              ${['Semua', 'Acara', 'Teknis', 'Peserta', 'Konsumsi', 'Dokumentasi'].map(d => `<option ${checklistFilter.divisi === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+            <select onchange="updateChecklistFilter('status', this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-teal-500 focus:outline-none">
+              ${['Semua', 'Belum mulai', 'Berjalan', 'Terhambat', 'Selesai'].map(s => `<option ${checklistFilter.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <button onclick="openAddChecklistModal()" class="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800">
+            <i class="fa-solid fa-plus"></i> Tambah Checklist
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-3 py-3 font-semibold">ID CK</th>
+                  <th class="px-3 py-3 font-semibold">Langkah Tugas</th>
+                  <th class="px-3 py-3 font-semibold">Divisi</th>
+                  <th class="px-3 py-3 font-semibold">Deadline</th>
+                  <th class="px-3 py-3 font-semibold">PIC (Dropdown)</th>
+                  <th class="px-3 py-3 font-semibold">Status (Dropdown)</th>
+                  <th class="px-3 py-3 font-semibold min-w-[180px]">Bukti / Lokasi Berkas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.map(c => `
+                  <tr class="align-top hover:bg-slate-50/70">
+                    <td class="px-3 py-3 font-bold text-navy-900 whitespace-nowrap">
+                      ${c.id}
+                      <div class="mt-0.5 text-[10px] font-normal text-slate-400">${c.pg} • ${c.pl}</div>
+                    </td>
+                    <td class="px-3 py-3 min-w-[210px]">
+                      <p class="font-medium text-slate-800">${c.tugas}</p>
+                      ${c.kendala && c.kendala !== '-' && c.kendala !== 'Tidak ada' ? `<p class="mt-1 text-[11px] text-amber-700"><i class="fa-solid fa-circle-info mr-1"></i>${c.kendala}</p>` : ''}
+                    </td>
+                    <td class="px-3 py-3 whitespace-nowrap">${c.divisi}</td>
+                    <td class="px-3 py-3 whitespace-nowrap font-medium text-slate-600">${getDeadlineDate(c.offset)}</td>
+                    <td class="px-3 py-3">
+                      <select onchange="updateChecklistField('${c.id}', 'pic', this.value)" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium focus:border-teal-500 focus:outline-none">
+                        ${appData.tim.map(t => `<option value="${t.id}" ${c.pic === t.id ? 'selected' : ''}>${t.id} - ${t.nama.split(' ')[0]}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="px-3 py-3">
+                      <select onchange="updateChecklistField('${c.id}', 'status', this.value)" class="rounded-lg border px-2 py-1 text-[11px] font-semibold focus:outline-none ${c.status === 'Selesai' ? 'border-teal-300 bg-teal-50 text-teal-800' : c.status === 'Terhambat' ? 'border-rose-300 bg-rose-50 text-rose-800' : c.status === 'Berjalan' ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-300 bg-slate-50 text-slate-700'}">
+                        ${['Belum mulai', 'Berjalan', 'Terhambat', 'Selesai'].map(st => `<option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="px-3 py-3">
+                      <input type="text" value="${c.bukti}" onchange="updateChecklistField('${c.id}', 'bukti', this.value)" class="w-full rounded-lg border border-slate-200 px-2 py-1 font-mono text-[11px] text-slate-600 focus:border-teal-500 focus:outline-none" />
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${filtered.length === 0 ? `<div class="p-8 text-center text-xs text-slate-500">Tidak ada item checklist yang cocok dengan filter.</div>` : ''}
+        </div>
+      `;
+    }
+
+    function updateChecklistFilter(key, val) {
+      checklistFilter[key] = val;
+      renderMainContent();
+    }
+
+    function updateChecklistField(id, field, value) {
+      const item = appData.checklist.find(c => c.id === id);
+      if (item) {
+        item[field] = value;
+        saveData(`Checklist ${id} diperbarui.`);
+        renderMainContent();
+      }
+    }
+
+    function openAddChecklistModal() {
+      const nextNum = String(appData.checklist.length + 1).padStart(3, '0');
+      openModal('Tambah Langkah Checklist Baru', `
+        <form onsubmit="submitAddChecklist(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">ID Checklist</label>
+              <input name="id" value="CK-${nextNum}" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Divisi</label>
+              <select name="divisi" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                <option>Acara</option><option>Teknis</option><option>Peserta</option><option>Konsumsi</option><option>Dokumentasi</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Langkah Tugas</label>
+            <input name="tugas" required placeholder="Contoh: Siapkan kabel cadangan proyektor..." class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">PIC</label>
+              <select name="pic" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                ${appData.tim.map(t => `<option value="${t.id}">${t.id} - ${t.nama}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Offset Hari (relatif)</label>
+              <input type="number" name="offset" value="-1" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Bukti / Lokasi Berkas</label>
+            <input name="bukti" value="-" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+            <button type="submit" class="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">Simpan Checklist</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitAddChecklist(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      appData.checklist.push({
+        id: f.get('id'),
+        pg: 'PG-001',
+        pl: 'PL-001',
+        tugas: f.get('tugas'),
+        divisi: f.get('divisi'),
+        offset: Number(f.get('offset')),
+        pic: f.get('pic'),
+        status: 'Belum mulai',
+        bukti: f.get('bukti') || '-',
+        kendala: '-',
+        tindakLanjut: '-'
+      });
+      saveData('Checklist baru ditambahkan.');
+      closeModal();
+      renderMainContent();
+    }
+
+    // =========================================================================
+    // 10. VIEW: MATRIKS PENELUSURAN
+    // =========================================================================
+    function viewMatriks() {
+      return `
+        <div class="mb-4 rounded-2xl border border-teal-200 bg-teal-50/60 p-4 text-xs text-teal-900">
+          <i class="fa-solid fa-diagram-project mr-1.5 font-bold"></i>
+          <strong>Keterlacakan End-to-End:</strong> Setiap langkah operasional (<span class="font-mono font-bold">CK</span>) dapat ditelusuri ke Panduan/SOP (<span class="font-mono font-bold">PG</span>), Pelajaran Evaluasi (<span class="font-mono font-bold">PL</span>), hingga Acara Sumber (<span class="font-mono font-bold">EV</span>).
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">ID Checklist (CK)</th>
+                  <th class="px-4 py-3 font-semibold text-center">→</th>
+                  <th class="px-4 py-3 font-semibold">ID SOP (PG)</th>
+                  <th class="px-4 py-3 font-semibold text-center">→</th>
+                  <th class="px-4 py-3 font-semibold">ID Pelajaran (PL)</th>
+                  <th class="px-4 py-3 font-semibold text-center">→</th>
+                  <th class="px-4 py-3 font-semibold">ID Acara (EV)</th>
+                  <th class="px-4 py-3 font-semibold">Status SOP</th>
+                  <th class="px-4 py-3 font-semibold text-center">Jumlah Uji</th>
+                  <th class="px-4 py-3 font-semibold">Status Hubungan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.checklist.map(c => {
+                  const sop = appData.sop.find(s => s.id === c.pg);
+                  const pl = appData.evaluasi.find(p => p.id === (sop ? sop.pl : c.pl));
+                  const ujiCount = appData.ujicoba.filter(u => u.ck === c.id).length;
+                  const terhubung = sop && pl;
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-4 py-3 font-bold text-navy-900">${c.id}</td>
+                      <td class="px-2 py-3 text-center text-slate-300"><i class="fa-solid fa-arrow-right"></i></td>
+                      <td class="px-4 py-3 font-mono font-semibold text-teal-700">${c.pg}</td>
+                      <td class="px-2 py-3 text-center text-slate-300"><i class="fa-solid fa-arrow-right"></i></td>
+                      <td class="px-4 py-3 font-mono font-semibold text-navy-700">${sop ? sop.pl : c.pl}</td>
+                      <td class="px-2 py-3 text-center text-slate-300"><i class="fa-solid fa-arrow-right"></i></td>
+                      <td class="px-4 py-3"><span class="rounded bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800">${pl ? pl.ev : '-'}</span></td>
+                      <td class="px-4 py-3">${badgeStatus(sop ? sop.status : 'Draf')}</td>
+                      <td class="px-4 py-3 text-center font-bold">${ujiCount}</td>
+                      <td class="px-4 py-3">${badgeStatus(terhubung ? 'Terhubung' : 'Perlu Cek')}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. VIEW: UJI COBA (UJ)
+    // =========================================================================
+    function viewUjiCoba() {
+      return `
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="border-b border-slate-100 px-5 py-3.5">
+            <h3 class="text-sm font-bold text-navy-900">Hasil Uji Coba Simulasi (UJ-001 s.d. UJ-016)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-3 py-3 font-semibold">ID Uji</th>
+                  <th class="px-3 py-3 font-semibold">ID CK</th>
+                  <th class="px-3 py-3 font-semibold">Tanggal Uji</th>
+                  <th class="px-3 py-3 font-semibold">Penguji</th>
+                  <th class="px-3 py-3 font-semibold">Hasil</th>
+                  <th class="px-3 py-3 font-semibold min-w-[200px]">Umpan Balik Nyata</th>
+                  <th class="px-3 py-3 font-semibold min-w-[180px]">Usulan Revisi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.ujicoba.map(u => `
+                  <tr class="align-top hover:bg-slate-50/70">
+                    <td class="px-3 py-3 font-bold text-navy-900 whitespace-nowrap">${u.id}</td>
+                    <td class="px-3 py-3 whitespace-nowrap font-mono font-semibold text-teal-700">${u.ck}</td>
+                    <td class="px-3 py-3 whitespace-nowrap text-slate-600">${u.tanggal}</td>
+                    <td class="px-3 py-3 whitespace-nowrap">${getTimName(u.penguji)}</td>
+                    <td class="px-3 py-3">${badgeStatus(u.hasil)}</td>
+                    <td class="px-3 py-3 text-slate-700">${u.umpanBalik}</td>
+                    <td class="px-3 py-3 ${u.usulanRevisi !== '-' ? 'font-medium text-amber-800' : 'text-slate-400'}">${u.usulanRevisi}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. VIEW: LOG PEMBARUAN
+    // =========================================================================
+    function viewLog() {
+      return `
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-600">Catatan revisi nyata hasil umpan balik simulasi (pengubah & validator berbeda orang).</p>
+          <button onclick="openAddLogModal()" class="inline-flex items-center gap-1.5 rounded-lg bg-navy-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-navy-800">
+            <i class="fa-solid fa-plus"></i> Tambah Log Pembaruan
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-3 py-3 font-semibold">ID / Tgl</th>
+                  <th class="px-3 py-3 font-semibold">ID Uji → Diubah</th>
+                  <th class="px-3 py-3 font-semibold min-w-[160px]">Sebelum</th>
+                  <th class="px-3 py-3 font-semibold min-w-[170px]">Sesudah</th>
+                  <th class="px-3 py-3 font-semibold">Pengubah / Validator</th>
+                  <th class="px-3 py-3 font-semibold">Versi</th>
+                  <th class="px-3 py-3 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${appData.logPembaruan.map(l => `
+                  <tr class="align-top hover:bg-slate-50/70">
+                    <td class="px-3 py-3 whitespace-nowrap">
+                      <p class="font-bold text-navy-900">${l.id}</p>
+                      <p class="text-[11px] text-slate-500">${l.tanggal}</p>
+                    </td>
+                    <td class="px-3 py-3 whitespace-nowrap">
+                      <span class="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-amber-800">${l.idUji}</span>
+                      <div class="mt-1 font-mono text-[11px] font-bold text-teal-700">${l.idUbah}</div>
+                    </td>
+                    <td class="px-3 py-3 text-slate-500">${l.sebelum}</td>
+                    <td class="px-3 py-3 font-medium text-slate-800">${l.sesudah}<div class="mt-1 text-[11px] text-slate-500"><strong>Alasan:</strong> ${l.alasan}</div></td>
+                    <td class="px-3 py-3 whitespace-nowrap">
+                      <p>Ubah: <strong>${getTimName(l.pengubah)}</strong></p>
+                      <p class="text-teal-700">Valid: <strong>${getTimName(l.validator)}</strong></p>
+                    </td>
+                    <td class="px-3 py-3"><span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">v${l.versiBaru}</span></td>
+                    <td class="px-3 py-3">${badgeStatus(l.status)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddLogModal() {
+      const nextNum = String(appData.logPembaruan.length + 1).padStart(3, '0');
+      openModal('Tambah Log Pembaruan', `
+        <form onsubmit="submitAddLog(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">ID Log</label>
+              <input name="id" value="LG-${nextNum}" readonly class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">ID Uji Sumber</label>
+              <input name="idUji" required placeholder="cth: UJ-007" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">ID yang Diubah (CK / PG)</label>
+            <input name="idUbah" required placeholder="cth: CK-007 / PG-007" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Sebelum Revisi</label>
+            <input name="sebelum" required class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Sesudah Revisi</label>
+            <input name="sesudah" required class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-700">Alasan Revisi</label>
+            <input name="alasan" required class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Pengubah</label>
+              <select name="pengubah" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                ${appData.tim.map(t => `<option value="${t.id}">${t.id} - ${t.nama}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="mb-1 block font-semibold text-slate-700">Validator (Berbeda)</label>
+              <select name="validator" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+                ${appData.tim.map((t, i) => `<option value="${t.id}" ${i === 1 ? 'selected' : ''}>${t.id} - ${t.nama}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+            <button type="submit" class="rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">Simpan Log</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitAddLog(e) {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      appData.logPembaruan.push({
+        id: f.get('id'),
+        tanggal: new Date().toISOString().slice(0, 10),
+        idUji: f.get('idUji'),
+        idUbah: f.get('idUbah'),
+        sebelum: f.get('sebelum'),
+        sesudah: f.get('sesudah'),
+        alasan: f.get('alasan'),
+        pengubah: f.get('pengubah'),
+        validator: f.get('validator'),
+        status: 'Diterapkan',
+        versiBaru: '1.1'
+      });
+      saveData('Log pembaruan baru ditambahkan.');
+      closeModal();
+      renderMainContent();
+    }
+
+    // =========================================================================
+    // 13. VIEW: PANDUAN PAKAI
+    // =========================================================================
+    function viewPanduan() {
+      return `
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-navy-900"><i class="fa-solid fa-route mr-1.5 text-teal-600"></i>Alur Siklus Pengetahuan KMS</h3>
+            <ol class="mt-3 space-y-2.5 text-xs text-slate-600">
+              <li class="flex gap-2.5"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[10px] font-bold text-white">1</span><span><strong>Evaluasi (EV & PL):</strong> Catat masalah dari acara sebelumnya (EV-001 & EV-002) lalu rumuskan pelajaran tervalidasi.</span></li>
+              <li class="flex gap-2.5"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[10px] font-bold text-white">2</span><span><strong>SOP (PG):</strong> Ubah pelajaran menjadi panduan langkah kerja dengan kriteria bukti yang jelas.</span></li>
+              <li class="flex gap-2.5"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[10px] font-bold text-white">3</span><span><strong>Checklist (CK):</strong> Operasionalkan SOP dengan PIC, deadline relatif, status interaktif, dan tautan bukti.</span></li>
+              <li class="flex gap-2.5"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-[10px] font-bold text-white">4</span><span><strong>Uji Coba (UJ):</strong> Simulasikan checklist pada gladi bersih dan kumpulkan umpan balik nyata.</span></li>
+              <li class="flex gap-2.5"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">5</span><span><strong>Log Pembaruan:</strong> Revisi SOP/Checklist yang bermasalah menjadi versi 1.1 dengan validasi silang.</span></li>
+            </ol>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-navy-900"><i class="fa-solid fa-database mr-1.5 text-amber-600"></i>Fitur Interaktif & Penyimpanan</h3>
+            <ul class="mt-3 space-y-2 text-xs text-slate-600">
+              <li><i class="fa-solid fa-check mr-1.5 text-teal-600"></i>Semua perubahan status, PIC, bukti, dan data tambahan tersimpan otomatis di <strong>localStorage browser</strong>.</li>
+              <li><i class="fa-solid fa-check mr-1.5 text-teal-600"></i>Gunakan tombol <strong>Export CSV</strong> di kanan atas untuk mengunduh tabel pada menu yang sedang aktif.</li>
+              <li><i class="fa-solid fa-check mr-1.5 text-teal-600"></i>Gunakan tombol <strong>Reset Data Awal</strong> kapan saja untuk mengembalikan kondisi simulasi ke semula.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 14. FITUR RESET & EXPORT CSV
+    // =========================================================================
+    function openResetModal() {
+      openModal('Konfirmasi Reset Data Awal', `
+        <p class="text-xs text-slate-600">Apakah Anda yakin ingin mengembalikan seluruh data ke kondisi simulasi awal? Semua perubahan lokal yang belum diekspor akan direset.</p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button onclick="closeModal()" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button onclick="confirmResetData()" class="rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700">Ya, Reset Data</button>
+        </div>
+      `);
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      appData = getDefaultData();
+      saveData('Data berhasil dikembalikan ke kondisi awal.');
+      closeModal();
+      renderMainContent();
+    }
+
+    function exportCurrentViewCSV() {
+      let rows = [];
+      let filename = `kms_${currentTab}.csv`;
+
+      if (currentTab === 'evaluasi') rows = appData.evaluasi;
+      else if (currentTab === 'sop') rows = appData.sop;
+      else if (currentTab === 'ujicoba') rows = appData.ujicoba;
+      else if (currentTab === 'log') rows = appData.logPembaruan;
+      else if (currentTab === 'rundown') rows = appData.vendor;
+      else rows = appData.checklist;
+
+      if (!rows.length) {
+        showToast('Tidak ada data untuk diekspor.', 'error');
+        return;
+      }
+
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(','),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`File ${filename} berhasil diunduh.`);
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderMainContent();
+    });
+  </script>
+</body>
+</html>
